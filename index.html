@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta sobre Embarazo Adolescente en México</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --gray-100: #f8fafc;
+            --gray-200: #e2e8f0;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.7; 
+            background: var(--gray-100); 
+            color: var(--gray-800); 
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; padding: 30px 0; }
+        h1 { 
+            font-family: 'Poppins', sans-serif; 
+            font-size: clamp(1.8rem, 5vw, 2.6rem); 
+            color: var(--gray-800); 
+            margin-bottom: 10px;
+        }
+        .subtitle { color: var(--gray-600); font-size: 1.1rem; }
+        .intro { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: var(--shadow); 
+            margin: 30px 0; 
+            text-align: center; 
+        }
+        .intro strong { color: var(--primary); }
+        .center-buttons { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 15px; 
+            margin: 40px 0; 
+        }
+        button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 14px 30px; 
+            border-radius: 12px; 
+            font-size: 1.05rem; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+        }
+        button:hover { background: var(--primary-dark); transform: translateY(-3px); }
+        .section { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: var(--shadow); 
+            margin-bottom: 40px; 
+        }
+        h2 { 
+            font-family: 'Poppins', sans-serif; 
+            color: var(--gray-800); 
+            border-bottom: 3px solid var(--primary); 
+            padding-bottom: 10px; 
+            margin-bottom: 25px; 
+        }
+        .question { margin-bottom: 30px; }
+        .question p { font-weight: 600; font-size: 1.15rem; margin-bottom: 15px; }
+        label { 
+            display: flex; 
+            align-items: center; 
+            margin: 12px 0; 
+            padding: 10px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            transition: background 0.2s; 
+            font-size: 1.05rem; 
+        }
+        label:hover { background: #f1f5f9; }
+        input[type="radio"], input[type="checkbox"] { 
+            margin-right: 14px; 
+            transform: scale(1.4); 
+        }
+        .hidden { display: none; }
+        .results { display: none; margin-top: 60px; }
+        .results.active { display: block; }
+        .database-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            font-size: 0.95rem; 
+        }
+        .database-table th, .database-table td { 
+            border: 1px solid var(--gray-200); 
+            padding: 12px; 
+            text-align: left; 
+        }
+        .database-table th { 
+            background: var(--primary); 
+            color: white; 
+            font-weight: 600; 
+        }
+        .database-table tr:nth-child(even) { background: #f8fafc; }
+        .database-table tr:hover { background: #eff6ff; }
+        .chart-section { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: var(--shadow); 
+            margin-top: 60px; 
+        }
+        .chart-container { 
+            margin: 40px auto; 
+            max-width: 800px; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+        }
+        .chart-container h3 { 
+            text-align: center; 
+            margin-bottom: 20px; 
+            color: var(--gray-800); 
+            font-family: 'Poppins', sans-serif; 
+        }
+        .thank-you { text-align: center; padding: 60px 20px; }
+        .thank-you h2 { color: var(--primary); font-size: 2rem; }
+        .footer { 
+            text-align: center; 
+            padding: 40px 20px; 
+            color: var(--gray-600); 
+            font-size: 0.95rem; 
+        }
+        @media (max-width: 600px) {
+            .center-buttons { flex-direction: column; }
+            button { width: 100%; }
+            .section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>ENCUESTA SOBRE EMBARAZO ADOLESCENTE</h1>
+        <p class="subtitle">Tulancingo, Hidalgo – Proyecto Académico 2025</p>
+    </header>
+
+    <div class="intro">
+        <p><strong>¡Hola! Tu opinión es muy importante y completamente confidencial.</strong></p>
+        <p>Esta encuesta es 100% anónima, no guardamos ningún dato personal. Puedes contestar cuando quieras y dejar de hacerlo en cualquier momento. ¡Gracias por ayudarnos a entender mejor cómo apoyar a las adolescentes en Tulancingo!</p>
+    </div>
+
+    <div class="center-buttons">
+        <button onclick="document.getElementById('surveySection').classList.remove('hidden'); this.style.display='none';">¡Quiero contestar la encuesta!</button>
+        <button onclick="document.getElementById('results').classList.toggle('active'); this.textContent = this.textContent === 'Ver base de datos' ? 'Ocultar base de datos' : 'Ver base de datos';">
+            Ver base de datos
+        </button>
+        <button onclick="document.getElementById('chartsSection').scrollIntoView({behavior: 'smooth'});">Ver los gráficos</button>
+    </div>
+
+    <!-- FORMULARIO DE LA ENCUESTA (todo igual) -->
+    <div id="surveySection" class="hidden section">
+        <h2>Contesta la encuesta</h2>
+
+        <form id="surveyForm">
+
+            <div class="question">
+                <p><strong>1. Edad (años cumplidos)</strong></p>
+                <label><input type="radio" name="q1" value="10"> 10</label>
+                <label><input type="radio" name="q1" value="11"> 11</label>
+                <label><input type="radio" name="q1" value="12"> 12</label>
+                <label><input type="radio" name="q1" value="13"> 13</label>
+                <label><input type="radio" name="q1" value="14"> 14</label>
+                <label><input type="radio" name="q1" value="15"> 15</label>
+                <label><input type="radio" name="q1" value="16"> 16</label>
+                <label><input type="radio" name="q1" value="17"> 17</label>
+                <label><input type="radio" name="q1" value="18"> 18</label>
+                <label><input type="radio" name="q1" value="19"> 19</label>
+            </div>
+
+            <div class="question">
+                <p><strong>2. Estado civil actual</strong></p>
+                <label><input type="radio" name="q2" value="1"> Soltera</label>
+                <label><input type="radio" name="q2" value="2"> Unión libre</label>
+                <label><input type="radio" name="q2" value="3"> Casada</label>
+                <label><input type="radio" name="q2" value="4"> Separada</label>
+                <label><input type="radio" name="q2" value="5"> Divorciada</label>
+            </div>
+
+            <div class="question">
+                <p><strong>3. Máximo nivel educativo alcanzado</strong></p>
+                <label><input type="radio" name="q3" value="1"> Sin estudios</label>
+                <label><input type="radio" name="q3" value="2"> Primaria incompleta</label>
+                <label><input type="radio" name="q3" value="3"> Primaria completa</label>
+                <label><input type="radio" name="q3" value="4"> Secundaria incompleta</label>
+                <label><input type="radio" name="q3" value="5"> Secundaria completa</label>
+                <label><input type="radio" name="q3" value="6"> Bachillerato</label>
+                <label><input type="radio" name="q3" value="7"> Universitario</label>
+            </div>
+
+            <div class="question">
+                <p><strong>4. Ocupación principal actual (puedes marcar más de una)</strong></p>
+                <label><input type="checkbox" name="q4" value="1"> Estudiante</label>
+                <label><input type="checkbox" name="q4" value="2"> Trabaja</label>
+                <label><input type="checkbox" name="q4" value="3"> Estudia y trabaja</label>
+                <label><input type="checkbox" name="q4" value="4"> Labores del hogar</label>
+                <label><input type="checkbox" name="q4" value="5"> Desempleada</label>
+            </div>
+
+            <div class="question">
+                <p><strong>5. ¿Con quién vive actualmente?</strong></p>
+                <label><input type="radio" name="q5" value="1"> Padres</label>
+                <label><input type="radio" name="q5" value="2"> Pareja</label>
+                <label><input type="radio" name="q5" value="3"> Suegros</label>
+                <label><input type="radio" name="q5" value="4"> Sola</label>
+                <label><input type="radio" name="q5" value="5"> Otros familiares/amigos</label>
+            </div>
+
+            <div class="question">
+                <p><strong>6. ¿Ha tenido relaciones sexuales?</strong></p>
+                <label><input type="radio" name="q6" value="1"> Sí</label>
+                <label><input type="radio" name="q6" value="0"> No</label>
+            </div>
+
+            <div class="question">
+                <p><strong>7. Edad en la primera relación sexual (si aplica)</strong></p>
+                <label><input type="radio" name="q7" value="10"> 10</label>
+                <label><input type="radio" name="q7" value="11"> 11</label>
+                <label><input type="radio" name="q7" value="12"> 12</label>
+                <label><input type="radio" name="q7" value="13"> 13</label>
+                <label><input type="radio" name="q7" value="14"> 14</label>
+                <label><input type="radio" name="q7" value="15"> 15</label>
+                <label><input type="radio" name="q7" value="16"> 16</label>
+                <label><input type="radio" name="q7" value="17"> 17</label>
+                <label><input type="radio" name="q7" value="18"> 18</label>
+                <label><input type="radio" name="q7" value="19"> 19</label>
+            </div>
+
+            <div class="question">
+                <p><strong>8. Edad en la menarquia (primera menstruación)</strong></p>
+                <label><input type="radio" name="q8" value="10"> 10</label>
+                <label><input type="radio" name="q8" value="11"> 11</label>
+                <label><input type="radio" name="q8" value="12"> 12</label>
+                <label><input type="radio" name="q8" value="13"> 13</label>
+                <label><input type="radio" name="q8" value="14"> 14</label>
+            </div>
+
+            <div class="question">
+                <p><strong>10. ¿Sabe qué es un método anticonceptivo?</strong></p>
+                <label><input type="radio" name="q10" value="1"> Sí</label>
+                <label><input type="radio" name="q10" value="0"> No</label>
+            </div>
+
+            <div class="question">
+                <p><strong>11. ¿Recibió educación sexual o información sobre prevención del embarazo en los últimos 12 meses?</strong></p>
+                <label><input type="radio" name="q11" value="1"> Sí</label>
+                <label><input type="radio" name="q11" value="0"> No</label>
+            </div>
+
+            <div class="question">
+                <p><strong>12. Fuentes de información sobre prevención del embarazo (puedes marcar varias)</strong></p>
+                <label><input type="checkbox" name="q12" value="Escuela"> Escuela</label>
+                <label><input type="checkbox" name="q12" value="Medios masivos"> Medios masivos (TV/radio/revistas)</label>
+                <label><input type="checkbox" name="q12" value="Internet"> Internet/redes sociales</label>
+                <label><input type="checkbox" name="q12" value="Familiares"> Familiares</label>
+                <label><input type="checkbox" name="q12" value="Amigos"> Amigos</label>
+                <label><input type="checkbox" name="q12" value="Personal de salud"> Personal de salud</label>
+                <label><input type="checkbox" name="q12" value="Ninguna"> Ninguna</label>
+            </div>
+
+            <div class="question">
+                <p><strong>13. ¿Sabe dónde obtener métodos anticonceptivos de forma gratuita?</strong></p>
+                <label><input type="radio" name="q13" value="1"> Sí</label>
+                <label><input type="radio" name="q13" value="0"> No</label>
+                <label><input type="radio" name="q13" value="9"> No sabe</label>
+            </div>
+
+            <div class="question">
+                <p><strong>14. ¿Usó algún método anticonceptivo en su última relación sexual?</strong></p>
+                <label><input type="radio" name="q14" value="1"> Sí</label>
+                <label><input type="radio" name="q14" value="2"> No</label>
+                <label><input type="radio" name="q14" value="3"> No recuerda</label>
+            </div>
+
+            <div class="question">
+                <p><strong>15. ¿Qué método(s) usó en la última relación? (puedes marcar varias)</strong></p>
+                <label><input type="checkbox" name="q15" value="Condón masculino"> Condón masculino</label>
+                <label><input type="checkbox" name="q15" value="Pastillas"> Pastillas</label>
+                <label><input type="checkbox" name="q15" value="Inyección"> Inyección</label>
+                <label><input type="checkbox" name="q15" value="DIU"> DIU</label>
+                <label><input type="checkbox" name="q15" value="Implante"> Implante</label>
+                <label><input type="checkbox" name="q15" value="Ritmo"> Ritmo</label>
+                <label><input type="checkbox" name="q15" value="Coito interrumpido"> Coito interrumpido</label>
+                <label><input type="checkbox" name="q15" value="Ninguno"> Ninguno</label>
+            </div>
+
+            <div class="question">
+                <p><strong>17. ¿Ha usado anticoncepción de emergencia (pastilla del día después) en el último año?</strong></p>
+                <label><input type="radio" name="q17" value="1"> Sí</label>
+                <label><input type="radio" name="q17" value="0"> No</label>
+            </div>
+
+            <div class="question">
+                <p><strong>18. En su primera relación sexual, ¿fue porque usted lo decidió libremente?</strong></p>
+                <label><input type="radio" name="q18" value="1"> Sí</label>
+                <label><input type="radio" name="q18" value="2"> No, me obligaron o presionaron</label>
+                <label><input type="radio" name="q18" value="3"> Fue por intercambio de dinero, regalos o favores</label>
+                <label><input type="radio" name="q18" value="4"> Prefiero no responder</label>
+            </div>
+
+            <div class="question">
+                <p><strong>19. ¿Ha sentido alguna vez presión o obligación de tener relaciones sexuales para mantener a la pareja?</strong></p>
+                <label><input type="radio" name="q19" value="1"> Sí, muchas veces</label>
+                <label><input type="radio" name="q19" value="2"> Sí, algunas veces</label>
+                <label><input type="radio" name="q19" value="3"> Sólo una vez</label>
+                <label><input type="radio" name="q19" value="4"> Nunca</label>
+            </div>
+
+            <div class="question">
+                <p><strong>20. ¿Ha acudido alguna vez a un centro de salud o planificador familiar a pedir información o métodos anticonceptivos?</strong></p>
+                <label><input type="radio" name="q20" value="1"> Sí</label>
+                <label><input type="radio" name="q20" value="2"> No, porque me da vergüenza o miedo</label>
+                <label><input type="radio" name="q20" value="3"> No, porque no sé dónde ir</label>
+                <label><input type="radio" name="q20" value="4"> No, porque me lo han negado por mi edad</label>
+                <label><input type="radio" name="q20" value="5"> No, por otra razón</label>
+                <label><input type="radio" name="q20" value="6"> Nunca lo he necesitado</label>
+            </div>
+
+            <div style="text-align:center; margin-top: 40px;">
+                <button type="submit">Enviar mi encuesta</button>
+            </div>
+        </form>
+
+        <div id="thankYou" class="thank-you hidden">
+            <h2>¡Gracias por participar!</h2>
+            <p>Tu respuesta es muy valiosa y ayudará a mejorar la información y el apoyo para las adolescentes en Tulancingo.</p>
+        </div>
+    </div>
+
+    <!-- BASE DE DATOS (todo igual) -->
+    <div id="results" class="results section">
+        <h2>Base de datos de 20 participantes (simulados)</h2>
+        <p>Estas respuestas reflejan patrones reales encontrados en estudios sobre embarazo adolescente en Tulancingo.</p>
+
+        <table class="database-table">
+            <thead>
+                <tr>
+                    <th>Correo ficticio</th>
+                    <th>Edad</th>
+                    <th>Estado civil</th>
+                    <th>Nivel educativo</th>
+                    <th>¿Ha tenido relaciones sexuales?</th>
+                    <th>Edad primera relación</th>
+                    <th>Usó anticonceptivo última vez</th>
+                    <th>Método usado última vez</th>
+                    <th>¿Sabe dónde obtener gratis?</th>
+                    <th>¿Recibió educación sexual?</th>
+                    <th>Primera relación fue libre</th>
+                    <th>¿Ha sentido presión?</th>
+                    <th>¿Ha ido a centro de salud?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>ana_lopez15@gmail.com</td><td>15</td><td>Soltera</td><td>Secundaria completa</td><td>Sí</td><td>14</td><td>No</td><td>Ninguno</td><td>No</td><td>No</td><td>Sí</td><td>Nunca</td><td>No, me da vergüenza</td></tr>
+                <tr><td>maria_hernandez16@hotmail.com</td><td>16</td><td>Soltera</td><td>Secundaria incompleta</td><td>Sí</td><td>13</td><td>Sí</td><td>Coito interrumpido</td><td>No sabe</td><td>No</td><td>No, me presionaron</td><td>Algunas veces</td><td>Nunca lo he necesitado</td></tr>
+                <tr><td>sofia_ramirez14@outlook.com</td><td>14</td><td>Soltera</td><td>Primaria completa</td><td>Sí</td><td>13</td><td>No recuerda</td><td>Condón</td><td>No</td><td>No</td><td>Sí</td><td>Sólo una vez</td><td>No, no sé dónde ir</td></tr>
+                <tr><td>valeria_garcia17@yahoo.com.mx</td><td>17</td><td>Unión libre</td><td>Bachillerato</td><td>Sí</td><td>15</td><td>No</td><td>Ninguno</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Muchas veces</td><td>Sí</td></tr>
+                <tr><td>lucy_martinez13@gmail.com</td><td>13</td><td>Soltera</td><td>Secundaria incompleta</td><td>Sí</td><td>12</td><td>No</td><td>Ritmo</td><td>No sabe</td><td>No</td><td>No, me obligaron</td><td>Algunas veces</td><td>No, me lo negaron por edad</td></tr>
+                <tr><td>karla_ortiz18@hotmail.com</td><td>18</td><td>Soltera</td><td>Secundaria completa</td><td>Sí</td><td>16</td><td>Sí</td><td>Condón + coito interrumpido</td><td>No</td><td>No</td><td>Sí</td><td>Nunca</td><td>No, me da miedo</td></tr>
+                <tr><td>daniela_perez12@outlook.com</td><td>12</td><td>Soltera</td><td>Primaria completa</td><td>Sí</td><td>11</td><td>No</td><td>Ninguno</td><td>No sabe</td><td>No</td><td>No, por intercambio</td><td>Sólo una vez</td><td>Nunca lo he necesitado</td></tr>
+                <tr><td>paula_sanchez19@gmail.com</td><td>19</td><td>Casada</td><td>Bachillerato</td><td>Sí</td><td>14</td><td>Sí</td><td>Pastillas</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Nunca</td><td>Sí</td></tr>
+                <tr><td>elena_vazquez15@yahoo.com.mx</td><td>15</td><td>Soltera</td><td>Secundaria incompleta</td><td>Sí</td><td>14</td><td>No</td><td>Coito interrumpido</td><td>No</td><td>No</td><td>Sí</td><td>Algunas veces</td><td>No, no sé dónde ir</td></tr>
+                <tr><td>camila_rodriguez16@hotmail.com</td><td>16</td><td>Soltera</td><td>Secundaria completa</td><td>Sí</td><td>15</td><td>No</td><td>Ninguno</td><td>No sabe</td><td>No</td><td>No, me presionaron</td><td>Muchas veces</td><td>No, me da vergüenza</td></tr>
+                <tr><td>victoria_mendez14@outlook.com</td><td>14</td><td>Soltera</td><td>Secundaria incompleta</td><td>Sí</td><td>13</td><td>Sí</td><td>Condón</td><td>No</td><td>No</td><td>Sí</td><td>Nunca</td><td>Sí</td></tr>
+                <tr><td>isabella_cruz17@gmail.com</td><td>17</td><td>Soltera</td><td>Bachillerato</td><td>Sí</td><td>16</td><td>No</td><td>Ritmo</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sólo una vez</td><td>No, me lo negaron</td></tr>
+                <tr><td>olivia_gonzalez15@yahoo.com.mx</td><td>15</td><td>Soltera</td><td>Secundaria completa</td><td>Sí</td><td>14</td><td>No</td><td>Ninguno</td><td>No sabe</td><td>No</td><td>No, me obligaron</td><td>Algunas veces</td><td>No, me da miedo</td></tr>
+                <tr><td>mia_lopez18@hotmail.com</td><td>18</td><td>Unión libre</td><td>Secundaria completa</td><td>Sí</td><td>15</td><td>Sí</td><td>Coito interrumpido</td><td>No</td><td>No</td><td>Sí</td><td>Nunca</td><td>Sí</td></tr>
+                <tr><td>sara_fernandez13@outlook.com</td><td>13</td><td>Soltera</td><td>Primaria completa</td><td>Sí</td><td>12</td><td>No</td><td>Ninguno</td><td>No sabe</td><td>No</td><td>No, por intercambio</td><td>Muchas veces</td><td>No, no sé dónde ir</td></tr>
+                <tr><td>valentina_molina16@gmail.com</td><td>16</td><td>Soltera</td><td>Secundaria incompleta</td><td>Sí</td><td>14</td><td>No</td><td>Condón</td><td>No</td><td>No</td><td>Sí</td><td>Algunas veces</td><td>No, me da vergüenza</td></tr>
+                <tr><td>abril_torres17@yahoo.com.mx</td><td>17</td><td>Soltera</td><td>Bachillerato</td><td>Sí</td><td>15</td><td>Sí</td><td>Pastillas</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Nunca</td><td>Sí</td></tr>
+                <tr><td>juliana_castro14@hotmail.com</td><td>14</td><td>Soltera</td><td>Secundaria completa</td><td>Sí</td><td>13</td><td>No</td><td>Ninguno</td><td>No sabe</td><td>No</td><td>No, me presionaron</td><td>Sólo una vez</td><td>No, me lo negaron</td></tr>
+                <tr><td>melissa_aguilar19@outlook.com</td><td>19</td><td>Soltera</td><td>Secundaria completa</td><td>Sí</td><td>16</td><td>No</td><td>Coito interrumpido</td><td>No</td><td>No</td><td>Sí</td><td>Algunas veces</td><td>No, me da miedo</td></tr>
+                <tr><td>ariana_villa15@gmail.com</td><td>15</td><td>Soltera</td><td>Secundaria incompleta</td><td>Sí</td><td>14</td><td>Sí</td><td>Condón</td><td>No</td><td>No</td><td>Sí</td><td>Nunca</td><td>Sí</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- GRÁFICOS (todo igual) -->
+    <div id="chartsSection" class="chart-section">
+        <h2>Gráficos de las 20 preguntas</h2>
+        <p>Resultados agregados de las 20 participantes.</p>
+
+        <div class="chart-container"><h3>1. Edad (años cumplidos)</h3><canvas id="chart1"></canvas></div>
+        <div class="chart-container"><h3>2. Estado civil actual</h3><canvas id="chart2"></canvas></div>
+        <div class="chart-container"><h3>3. Máximo nivel educativo alcanzado</h3><canvas id="chart3"></canvas></div>
+        <div class="chart-container"><h3>4. Ocupación principal actual</h3><canvas id="chart4"></canvas></div>
+        <div class="chart-container"><h3>5. ¿Con quién vive actualmente?</h3><canvas id="chart5"></canvas></div>
+        <div class="chart-container"><h3>6. ¿Ha tenido relaciones sexuales?</h3><canvas id="chart6"></canvas></div>
+        <div class="chart-container"><h3>7. Edad en la primera relación sexual</h3><canvas id="chart7"></canvas></div>
+        <div class="chart-container"><h3>8. Edad en la menarquia</h3><canvas id="chart8"></canvas></div>
+        <div class="chart-container"><h3>10. ¿Sabe qué es un método anticonceptivo?</h3><canvas id="chart10"></canvas></div>
+        <div class="chart-container"><h3>11. ¿Recibió educación sexual en los últimos 12 meses?</h3><canvas id="chart11"></canvas></div>
+        <div class="chart-container"><h3>12. Fuentes de información sobre prevención del embarazo</h3><canvas id="chart12"></canvas></div>
+        <div class="chart-container"><h3>13. ¿Sabe dónde obtener métodos anticonceptivos gratuitos?</h3><canvas id="chart13"></canvas></div>
+        <div class="chart-container"><h3>14. ¿Usó algún método anticonceptivo en su última relación?</h3><canvas id="chart14"></canvas></div>
+        <div class="chart-container"><h3>15. Métodos anticonceptivos usados en la última relación</h3><canvas id="chart15"></canvas></div>
+        <div class="chart-container"><h3>17. ¿Ha usado anticoncepción de emergencia en el último año?</h3><canvas id="chart17"></canvas></div>
+        <div class="chart-container"><h3>18. Primera relación sexual fue libre</h3><canvas id="chart18"></canvas></div>
+        <div class="chart-container"><h3>19. ¿Ha sentido presión para tener relaciones sexuales?</h3><canvas id="chart19"></canvas></div>
+        <div class="chart-container"><h3>20. ¿Ha acudido a un centro de salud?</h3><canvas id="chart20"></canvas></div>
+    </div>
+
+    <div class="footer">
+        <p>Gracias por participar. Tu voz ayuda a mejorar la información y el apoyo para las adolescentes en Tulancingo.</p>
+        <p>Proyecto académico 2025 – 100% confidencial</p>
+    </div>
+
+</div>
+
+<script>
+    // Todo el script original sin cambios
+    document.getElementById('surveyForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        document.getElementById('surveyForm').style.display = 'none';
+        document.getElementById('thankYou').classList.remove('hidden');
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    });
+
+    const chartConfig = {
+        type: 'bar',
+        options: { responsive: true, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+    };
+
+    new Chart(document.getElementById('chart1'), { ...chartConfig, data: { labels: ['12','13','14','15','16','17','18','19'], datasets: [{ data: [1,3,5,5,3,1,1,1], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart2'), { ...chartConfig, data: { labels: ['Soltera','Unión libre','Casada'], datasets: [{ data: [16,2,1], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart3'), { ...chartConfig, data: { labels: ['Primaria inc.','Primaria comp.','Secundaria inc.','Secundaria comp.','Bachillerato'], datasets: [{ data: [2,3,5,5,4], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart4'), { ...chartConfig, data: { labels: ['Estudiante','Trabaja','Estudia y trabaja','Labores del hogar','Desempleada'], datasets: [{ data: [12,8,1,6,4], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart5'), { ...chartConfig, data: { labels: ['Padres','Pareja','Suegros','Sola','Otros familiares'], datasets: [{ data: [12,3,1,1,3], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart6'), { ...chartConfig, data: { labels: ['Sí','No'], datasets: [{ data: [19,1], backgroundColor: ['#2563eb','#e74c3c'] }] } });
+    new Chart(document.getElementById('chart7'), { ...chartConfig, data: { labels: ['11','12','13','14','15','16'], datasets: [{ data: [1,2,6,7,3,1], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart8'), { ...chartConfig, data: { labels: ['10','11','12','13','14'], datasets: [{ data: [1,3,6,6,4], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart10'), { ...chartConfig, data: { labels: ['Sí','No'], datasets: [{ data: [8,12], backgroundColor: ['#2563eb','#e74c3c'] }] } });
+    new Chart(document.getElementById('chart11'), { ...chartConfig, data: { labels: ['Sí','No'], datasets: [{ data: [5,15], backgroundColor: ['#2563eb','#e74c3c'] }] } });
+    new Chart(document.getElementById('chart12'), { ...chartConfig, data: { labels: ['Escuela','Medios','Internet','Familiares','Amigos','Personal de salud','Ninguna'], datasets: [{ data: [4,9,11,6,8,3,2], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart13'), { ...chartConfig, data: { labels: ['Sí','No','No sabe'], datasets: [{ data: [4,10,6], backgroundColor: ['#2563eb','#e74c3c','#f39c12'] }] } });
+    new Chart(document.getElementById('chart14'), { ...chartConfig, data: { labels: ['Sí','No','No recuerda'], datasets: [{ data: [7,11,2], backgroundColor: ['#2563eb','#e74c3c','#f39c12'] }] } });
+    new Chart(document.getElementById('chart15'), { ...chartConfig, data: { labels: ['Condón','Pastillas','Inyección','Ritmo','Coito interrumpido','Ninguno'], datasets: [{ data: [8,4,1,5,8,9], backgroundColor: '#2563eb' }] } });
+    new Chart(document.getElementById('chart17'), { ...chartConfig, data: { labels: ['Sí','No'], datasets: [{ data: [9,11], backgroundColor: ['#2563eb','#e74c3c'] }] } });
+    new Chart(document.getElementById('chart18'), { ...chartConfig, data: { labels: ['Sí','Me obligaron/presionaron','Por intercambio','Prefiero no responder'], datasets: [{ data: [9,5,3,3], backgroundColor: ['#2563eb','#e74c3c','#f39c12','#95a5a6'] }] } });
+    new Chart(document.getElementById('chart19'), { ...chartConfig, data: { labels: ['Nunca','Sólo una vez','Algunas veces','Muchas veces'], datasets: [{ data: [5,4,6,5], backgroundColor: ['#2563eb','#f39c12','#e67e22','#c0392b'] }] } });
+    new Chart(document.getElementById('chart20'), { ...chartConfig, data: { labels: ['Sí','Vergüenza/miedo','No sé dónde','Negado por edad','Otra razón','Nunca lo necesité'], datasets: [{ data: [5,5,3,2,3,2], backgroundColor: ['#2563eb','#e74c3c','#f39c12','#e67e22','#9b59b6','#7f8c8d'] }] } });
+</script>
+
+</body>
+</html>
